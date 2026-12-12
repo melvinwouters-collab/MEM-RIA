@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier Azuur — Handgemaakt Keramiek met Blauwe Patronen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js voor de interactieve 3D Foto & Keramiek Studio -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alabaster: '#F7F4EE',
+                        travertine: '#EFECE6',
+                        sand: '#E4DFD5',
+                        cobalt: '#1D3E8A',
+                        delft: '#2B59C3',
+                        azulejo: '#4A77D4',
+                        charcoal: '#1F242D',
+                        muted: '#646A73'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7F4EE;
+            color: #1F242D;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        /* Subtiele animaties voor micro-interacties */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .vase-transition {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F4EE;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6D0C4;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1D3E8A;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cobalt selection:text-white">
+
+    <!-- ==================== STICKY NAVIGATIEBALK ==================== -->
+    <header class="sticky top-0 z-40 bg-alabaster/90 backdrop-blur-md border-b border-sand transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Mobiel menu knop -->
+                <div class="flex items-center md:hidden">
+                    <button id="mobile-menu-btn" aria-label="Menu openen" class="p-2 rounded-lg text-charcoal hover:bg-travertine transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Merklogo -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-8 h-8 rounded-full border border-cobalt flex items-center justify-center bg-white group-hover:bg-cobalt transition-colors duration-300">
+                        <svg class="w-4 h-4 text-cobalt group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C12 2 14.5 7 19 9C14.5 11 12 16 12 16C12 16 9.5 11 5 9C9.5 7 12 2 12 2Z"/>
+                            <circle cx="12" cy="19.5" r="2"/>
+                        </svg>
+                    </div>
+                    <span class="font-serif text-xl sm:text-2xl tracking-[0.18em] font-semibold text-charcoal">ATELIER AZUUR</span>
+                </a>
+
+                <!-- Desktop Navigatie Links -->
+                <nav class="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wide text-charcoal/80">
+                    <a href="#studio-3d" class="text-cobalt font-semibold hover:text-delft transition-colors">3D Foto Studio</a>
+                    <a href="#collectie" class="hover:text-cobalt transition-colors">Collectie</a>
+                    <a href="#ambacht" class="hover:text-cobalt transition-colors">Het Ambacht</a>
+                    <a href="#over-ons" class="hover:text-cobalt transition-colors">Over Ons</a>
+                    <a href="#faq" class="hover:text-cobalt transition-colors">FAQ</a>
+                </nav>
+
+                <!-- Winkelwagen Knop -->
+                <div class="flex items-center">
+                    <button id="open-cart-btn" class="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-travertine hover:bg-cobalt hover:text-white text-charcoal transition-all duration-300 border border-sand">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        </svg>
+                        <span class="hidden sm:inline text-sm font-medium">Winkelwagen</span>
+                        <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-semibold rounded-full bg-cobalt text-white">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobiel Uitklapmenu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-alabaster border-b border-sand px-4 pt-2 pb-4 space-y-2">
+            <a href="#studio-3d" class="mobile-link block px-3 py-2 rounded-lg text-base font-semibold text-cobalt hover:bg-travertine">3D Foto Studio</a>
+            <a href="#collectie" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-charcoal hover:bg-travertine">Collectie</a>
+            <a href="#ambacht" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-charcoal hover:bg-travertine">Het Ambacht</a>
+            <a href="#over-ons" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-charcoal hover:bg-travertine">Over Ons</a>
+            <a href="#faq" class="mobile-link block px-3 py-2 rounded-lg text-base font-medium text-charcoal hover:bg-travertine">FAQ</a>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTIE ==================== -->
+    <section class="relative overflow-hidden border-b border-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Tekstkolom -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-travertine border border-sand text-xs uppercase tracking-[0.15em] text-cobalt font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cobalt"></span>
+                        Nieuwe Editie — Lente / Zomer
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-medium leading-[1.12] text-charcoal">
+                        Azuur Botanica:<br>
+                        <span class="italic text-cobalt">Tijdloos Blauw</span> op Warm Keramiek.
+                    </h1>
+                    <p class="text-base sm:text-lg text-muted max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Elke vaas wordt met de hand gedraaid uit zacht gebroken-witte klei en verfijnd bedrukt met kobaltblauwe botanische en geometrische tegelpatronen. Een ode aan Delfts blauw en mediterrane azulejos.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#studio-3d" class="w-full sm:w-auto px-8 py-4 rounded-full bg-cobalt text-white font-medium text-sm tracking-wide hover:bg-delft transition-all shadow-sm hover:shadow-md text-center">
+                            Ontwerp in 3D Studio — vanaf €59
+                        </a>
+                        <a href="#collectie" class="w-full sm:w-auto px-8 py-4 rounded-full bg-transparent border border-charcoal/25 text-charcoal font-medium text-sm tracking-wide hover:border-cobalt hover:text-cobalt transition-all text-center">
+                            Bekijk de Collectie
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Visuele Showcase Kolom (Bespoke SVG Mockup) -->
+                <div class="lg:col-span-6 flex justify-center">
+                    <div class="relative w-full max-w-md aspect-[4/5] rounded-3xl bg-gradient-to-b from-[#EDE7DC] via-[#F2EDE4] to-[#E5DDD0] border border-sand p-6 sm:p-10 flex items-center justify-center shadow-sm overflow-hidden">
+                        <!-- Zonlicht schaduw-overlay -->
+                        <div class="absolute inset-0 pointer-events-none opacity-40" style="background: linear-gradient(125deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 45%, rgba(31,36,45,0.08) 100%);"></div>
+                        <!-- Hero Vaas Container -->
+                        <div id="hero-vase-container" class="relative z-10 w-full h-full flex items-center justify-center"></div>
+                        <!-- Subtiele badge -->
+                        <div class="absolute bottom-5 left-5 right-5 flex items-center justify-between bg-alabaster/85 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-sand/80 text-xs">
+                            <span class="font-medium text-charcoal">Azuur Botanica Vaas</span>
+                            <span class="text-cobalt font-semibold">Handbedrukt • 30 cm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick-Spec Balk -->
+        <div class="bg-travertine border-t border-sand">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center sm:text-left divide-y sm:divide-y-0 sm:divide-x divide-sand">
+                    <div class="flex items-center justify-center sm:justify-start gap-3 pt-2 sm:pt-0">
+                        <svg class="w-5 h-5 text-cobalt shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                        </svg>
+                        <span class="text-sm font-medium text-charcoal">Handgedraaid keramiek</span>
+                    </div>
+                    <div class="flex items-center justify-center sm:justify-center gap-3 pt-3 sm:pt-0 sm:px-4">
+                        <svg class="w-5 h-5 text-cobalt shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <span class="text-sm font-medium text-charcoal">Waterdicht glazuur</span>
+                    </div>
+                    <div class="flex items-center justify-center sm:justify-end gap-3 pt-3 sm:pt-0 sm:pl-4">
+                        <svg class="w-5 h-5 text-cobalt shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                        </svg>
+                        <span class="text-sm font-medium text-charcoal">Gratis verzending vanaf €75</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3D FOTO & KERAMIEK STUDIO ==================== -->
+    <section id="studio-3d" class="py-16 lg:py-24 border-b border-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-travertine border border-sand text-xs uppercase tracking-[0.2em] text-cobalt font-semibold">
+                    Interactieve 3D Studio
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-serif mt-3 text-charcoal">Zet jouw eigen foto of patroon op keramiek</h2>
+                <p class="text-muted mt-3 text-sm sm:text-base">
+                    Upload een eigen foto of kies een blauw keramiek-element, sleep het naar de juiste plek en draai de vaas 360° in 3D om het eindresultaat direct te bekijken.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-sand p-5 sm:p-8 lg:p-10 shadow-sm">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                    <!-- LINKERKOLOM: LIVE 3D VIEWPORT (Three.js) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div id="three-viewport-wrapper" class="relative rounded-2xl bg-[#dfd5c7] border border-sand overflow-hidden aspect-[4/4] sm:aspect-[5/4] lg:aspect-[4/4] shadow-inner">
+                            <!-- 3D Canvas Container -->
+                            <div id="three-canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing touch-none"></div>
+
+                            <!-- Linksboven: Instructie badge & Studio Achtergrond-kiezer -->
+                            <div class="absolute top-4 left-4 flex flex-col items-start gap-2">
+                                <div class="pointer-events-none bg-white/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-medium text-charcoal border border-sand shadow-xs flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-cobalt animate-pulse"></span>
+                                    <span>Sleep om 360° te draaien • Scroll om te zoomen</span>
+                                </div>
+                                <!-- Photoshoot Studio Achtergrond-kiezer -->
+                                <div class="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-sand shadow-xs flex items-center gap-2">
+                                    <span class="text-[11px] font-medium text-muted">Studio:</span>
+                                    <div class="flex items-center gap-1.5" id="studio-backdrop-btns">
+                                        <button type="button" data-backdrop="zand" title="Warm Zand (Editorial Beige)" aria-label="Warm Zand" class="backdrop-btn w-5 h-5 rounded-full border-2 border-cobalt ring-2 ring-cobalt/30 transition-transform hover:scale-110" style="background: radial-gradient(circle at 35% 35%, #ece4d8, #c7b8a3);"></button>
+                                        <button type="button" data-backdrop="grijs" title="Studio Grijs (Neutraal)" aria-label="Studio Grijs" class="backdrop-btn w-5 h-5 rounded-full border border-charcoal/25 transition-transform hover:scale-110" style="background: radial-gradient(circle at 35% 35%, #e4e6ea, #aeb4bc);"></button>
+                                        <button type="button" data-backdrop="antraciet" title="Moody Antraciet (Luxe Donker)" aria-label="Moody Antraciet" class="backdrop-btn w-5 h-5 rounded-full border border-charcoal/25 transition-transform hover:scale-110" style="background: radial-gradient(circle at 35% 35%, #434952, #181b20);"></button>
+                                        <button type="button" data-backdrop="terracotta" title="Zacht Terracotta (Warme Aardetint)" aria-label="Zacht Terracotta" class="backdrop-btn w-5 h-5 rounded-full border border-charcoal/25 transition-transform hover:scale-110" style="background: radial-gradient(circle at 35% 35%, #e6cab9, #b8846c);"></button>
+                                    </div>
+                                    <span id="studio-backdrop-name" class="text-[11px] font-semibold text-charcoal hidden sm:inline">Warm Zand</span>
+                                </div>
+                            </div>
+
+                            <!-- Rechtsboven: Zoom & Camera knoppen -->
+                            <div class="absolute top-4 right-4 flex flex-col gap-2">
+                                <button type="button" id="btn-zoom-in" title="Inzoomen" class="w-9 h-9 rounded-full bg-white/90 hover:bg-cobalt hover:text-white text-charcoal border border-sand shadow-xs flex items-center justify-center transition-colors text-base font-semibold">+</button>
+                                <button type="button" id="btn-zoom-out" title="Uitzoomen" class="w-9 h-9 rounded-full bg-white/90 hover:bg-cobalt hover:text-white text-charcoal border border-sand shadow-xs flex items-center justify-center transition-colors text-base font-semibold">−</button>
+                            </div>
+
+                            <!-- Onderbalk: Snelle 3D-acties -->
+                            <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" id="btn-autorotate" class="px-3.5 py-2 rounded-full bg-white/90 hover:bg-cobalt hover:text-white text-charcoal border border-sand text-xs font-medium transition-colors shadow-xs">
+                                        Auto-draaien: Uit
+                                    </button>
+                                    <button type="button" id="btn-focus-photo" class="px-3.5 py-2 rounded-full bg-cobalt hover:bg-delft text-white text-xs font-medium transition-colors shadow-xs">
+                                        Richt camera op mijn foto
+                                    </button>
+                                </div>
+                                <button type="button" id="btn-reset-view" class="px-3.5 py-2 rounded-full bg-white/90 hover:bg-travertine text-charcoal border border-sand text-xs font-medium transition-colors shadow-xs">
+                                    Reset aanzicht
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Vaasvorm & Afwerking knoppen onder de 3D-viewer -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div class="bg-alabaster rounded-2xl p-4 border border-sand">
+                                <label class="block text-[11px] uppercase tracking-wider font-semibold text-muted mb-2.5">Vaasvorm</label>
+                                <div class="grid grid-cols-3 gap-2" id="studio-shape-btns">
+                                    <button type="button" data-shape="klassiek" data-price="79" class="shape-btn px-2 py-2 rounded-xl text-xs font-semibold border-2 border-cobalt bg-white text-cobalt transition-all">Klassieke Vaas</button>
+                                    <button type="button" data-shape="bolvaas" data-price="89" class="shape-btn px-2 py-2 rounded-xl text-xs font-medium border border-sand bg-white text-charcoal hover:border-cobalt/50 transition-all">Bolvaas</button>
+                                    <button type="button" data-shape="cilinder" data-price="69" class="shape-btn px-2 py-2 rounded-xl text-xs font-medium border border-sand bg-white text-charcoal hover:border-cobalt/50 transition-all">Hoge Cilinder</button>
+                                </div>
+                            </div>
+                            <div class="bg-alabaster rounded-2xl p-4 border border-sand">
+                                <label class="block text-[11px] uppercase tracking-wider font-semibold text-muted mb-2.5">Keramiek Afwerking</label>
+                                <div class="grid grid-cols-2 gap-2" id="studio-finish-btns">
+                                    <button type="button" data-finish="mat" class="studio-finish-btn px-3 py-2 rounded-xl text-xs font-semibold border-2 border-cobalt bg-white text-cobalt transition-all">Mat Keramiek</button>
+                                    <button type="button" data-finish="glans" class="studio-finish-btn px-3 py-2 rounded-xl text-xs font-medium border border-sand bg-white text-charcoal hover:border-cobalt/50 transition-all">Glanzend Glazuur</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RECHTERKOLOM: UPLOAD, KERAMIEK-ELEMENTEN & 2D POSITIEPANEEL -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <!-- 1. Basispatroon (Achtergrondlaag) -->
+                        <div class="bg-alabaster rounded-2xl p-4 border border-sand">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <label class="text-xs uppercase tracking-wider font-semibold text-charcoal">1. Basispatroon op de vaas</label>
+                                <span id="base-pattern-label" class="text-[11px] font-medium text-cobalt">Botanisch Blauw</span>
+                            </div>
+                            <div class="grid grid-cols-5 gap-1.5" id="studio-base-patterns">
+                                <button type="button" data-base="geen" class="base-pat-btn py-2 px-1 rounded-lg text-[11px] font-medium border border-sand bg-white text-charcoal hover:border-cobalt transition-all">Puur Wit</button>
+                                <button type="button" data-base="botanisch" class="base-pat-btn py-2 px-1 rounded-lg text-[11px] font-semibold border-2 border-cobalt bg-white text-cobalt transition-all">Botanisch</button>
+                                <button type="button" data-base="delfts" class="base-pat-btn py-2 px-1 rounded-lg text-[11px] font-medium border border-sand bg-white text-charcoal hover:border-cobalt transition-all">Delfts</button>
+                                <button type="button" data-base="azulejo" class="base-pat-btn py-2 px-1 rounded-lg text-[11px] font-medium border border-sand bg-white text-charcoal hover:border-cobalt transition-all">Azulejo</button>
+                                <button type="button" data-base="medaillon" class="base-pat-btn py-2 px-1 rounded-lg text-[11px] font-medium border border-sand bg-white text-charcoal hover:border-cobalt transition-all">Medaillon</button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Eigen Foto Uploaden of Keramiek-Stempel Kiezen -->
+                        <div class="bg-alabaster rounded-2xl p-4 border border-sand space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs uppercase tracking-wider font-semibold text-charcoal">2. Foto uploaden of element kiezen</label>
+                                <button type="button" id="btn-remove-layer" class="hidden text-xs font-medium text-red-600 hover:underline">Laag verwijderen</button>
+                            </div>
+
+                            <!-- Drag & Drop Upload Zone -->
+                            <div id="photo-dropzone" class="relative border-2 border-dashed border-cobalt/35 hover:border-cobalt bg-white rounded-xl p-4 text-center cursor-pointer transition-colors">
+                                <input type="file" id="photo-upload-input" accept="image/*" class="hidden">
+                                <div class="flex flex-col items-center gap-1.5">
+                                    <svg class="w-6 h-6 text-cobalt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span class="text-xs font-semibold text-charcoal">Klik of sleep jouw eigen foto hierheen</span>
+                                    <span class="text-[11px] text-muted">JPG, PNG of WEBP — direct zichtbaar in 3D</span>
+                                </div>
+                            </div>
+
+                            <!-- Snelle Keramiek-Elementen (Stempels) -->
+                            <div>
+                                <span class="block text-[11px] text-muted mb-1.5">Of plaats een ingebouwd keramiek-motief als verplaatsbare laag:</span>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="ceramic-stamp-btns">
+                                    <button type="button" data-stamp="bloem" class="stamp-btn py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white border border-sand hover:border-cobalt text-charcoal transition-all">Delftse Bloem</button>
+                                    <button type="button" data-stamp="tak" class="stamp-btn py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white border border-sand hover:border-cobalt text-charcoal transition-all">Blauwe Tak</button>
+                                    <button type="button" data-stamp="tegel" class="stamp-btn py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white border border-sand hover:border-cobalt text-charcoal transition-all">Azulejo Tegel</button>
+                                    <button type="button" data-stamp="medaillon" class="stamp-btn py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white border border-sand hover:border-cobalt text-charcoal transition-all">Medaillon</button>
+                                </div>
+                            </div>
+
+                            <!-- Kleurfilter voor foto -->
+                            <div class="flex items-center justify-between pt-2 border-t border-sand/80">
+                                <span class="text-xs font-medium text-charcoal">Kleurstijl foto/laag:</span>
+                                <div class="inline-flex p-0.5 rounded-lg bg-travertine border border-sand">
+                                    <button type="button" data-filter="original" class="photo-filter-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-muted hover:text-charcoal transition-all">Origineel</button>
+                                    <button type="button" data-filter="delft" class="photo-filter-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-cobalt shadow-xs transition-all">Delfts Blauw</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Interactief 2D Positiepaneel (UV-kaart) & Sliders -->
+                        <div class="bg-alabaster rounded-2xl p-4 border border-sand space-y-3.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs uppercase tracking-wider font-semibold text-charcoal">3. Versleep positie op de vaas</label>
+                                <span id="uv-coords-label" class="text-[11px] font-medium text-cobalt">0° • Midden</span>
+                            </div>
+
+                            <!-- 2D Sleepbaar UV-Canvas -->
+                            <div class="relative rounded-xl overflow-hidden border border-sand bg-white">
+                                <canvas id="uv-pad-canvas" width="420" height="160" class="w-full h-36 block cursor-move touch-none"></canvas>
+                                <div class="absolute bottom-1.5 left-2 right-2 flex justify-between pointer-events-none text-[10px] text-charcoal/60 font-medium">
+                                    <span>Achter (0°)</span>
+                                    <span>Voorzijde (180°)</span>
+                                    <span>Achter (360°)</span>
+                                </div>
+                            </div>
+
+                            <!-- Sliders -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-muted">Horizontaal (rondom)</span>
+                                        <span id="val-pos-x" class="font-semibold text-charcoal">180°</span>
+                                    </div>
+                                    <input type="range" id="slider-pos-x" min="0" max="360" value="180" class="w-full accent-cobalt cursor-pointer">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-muted">Verticaal (hoogte)</span>
+                                        <span id="val-pos-y" class="font-semibold text-charcoal">52%</span>
+                                    </div>
+                                    <input type="range" id="slider-pos-y" min="15" max="85" value="52" class="w-full accent-cobalt cursor-pointer">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-muted">Grootte / Schaal</span>
+                                        <span id="val-scale" class="font-semibold text-charcoal">42%</span>
+                                    </div>
+                                    <input type="range" id="slider-scale" min="12" max="95" value="42" class="w-full accent-cobalt cursor-pointer">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-muted">Rotatie (kantelen)</span>
+                                        <span id="val-rot" class="font-semibold text-charcoal">0°</span>
+                                    </div>
+                                    <input type="range" id="slider-rot" min="-180" max="180" value="0" class="w-full accent-cobalt cursor-pointer">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-muted">Dekking / Keramiek-inbranding</span>
+                                        <span id="val-opacity" class="font-semibold text-charcoal">92%</span>
+                                    </div>
+                                    <input type="range" id="slider-opacity" min="20" max="100" value="92" class="w-full accent-cobalt cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bestelknop met 3D-Snapshot -->
+                        <div class="pt-1 flex items-center justify-between gap-4">
+                            <div>
+                                <span class="block text-xs text-muted">Jouw unieke 3D-ontwerp</span>
+                                <span id="studio-price" class="text-2xl font-serif font-semibold text-cobalt">€79</span>
+                            </div>
+                            <button type="button" id="studio-add-cart-btn" class="flex-1 py-4 px-6 rounded-full bg-cobalt hover:bg-delft text-white font-medium text-sm tracking-wide transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                                <span>Voeg 3D-ontwerp toe</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COLLECTIE GRID ==================== -->
+    <section id="collectie" class="py-16 lg:py-24 bg-travertine/50 border-b border-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-xs uppercase tracking-[0.2em] text-cobalt font-semibold">Handgemaakte stukken</span>
+                    <h2 class="text-3xl sm:text-4xl font-serif mt-2 text-charcoal">De Blauwe Collectie</h2>
+                </div>
+                <!-- Categorie Filters -->
+                <div class="flex flex-wrap gap-2" id="collection-filters">
+                    <button data-filter="Alles" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-cobalt text-white transition-all">Alles</button>
+                    <button data-filter="Vazen" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-white border border-sand text-charcoal hover:border-cobalt transition-all">Vazen</button>
+                    <button data-filter="Kannen" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-white border border-sand text-charcoal hover:border-cobalt transition-all">Kannen</button>
+                    <button data-filter="Schalen" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-white border border-sand text-charcoal hover:border-cobalt transition-all">Schalen</button>
+                </div>
+            </div>
+
+            <!-- Productkaarten Grid -->
+            <div id="collection-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Dynamisch gevuld via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== HET AMBACHT SECTIE ==================== -->
+    <section id="ambacht" class="py-16 lg:py-24 border-b border-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-xs uppercase tracking-[0.2em] text-cobalt font-semibold">Ambachtelijk proces</span>
+                <h2 class="text-3xl sm:text-4xl font-serif mt-2 text-charcoal">Van Klei tot Patroon</h2>
+                <p class="text-muted mt-3 text-sm sm:text-base">Achter elk stuk keramiek van Atelier Azuur schuilt een zorgvuldig proces van drie weken, van ruwe klei tot glanzend kobaltblauw.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Stap 1 -->
+                <div class="bg-white rounded-3xl p-8 border border-sand flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-travertine border border-sand flex items-center justify-center text-cobalt font-serif text-xl font-semibold mb-6">01</div>
+                        <h3 class="text-xl font-serif text-charcoal mb-3">Handgedraaid uit fijne klei</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Elke vaas, kan en schaal wordt op de draaischijf gevormd uit warme, gebroken-witte steengoedklei. Na het vormen drogen de stukken langzaam in ons atelier om scheurtjes te voorkomen.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-sand text-xs text-cobalt font-medium uppercase tracking-wider">Dag 1 – 5 • Vormgeving</div>
+                </div>
+
+                <!-- Stap 2 -->
+                <div class="bg-white rounded-3xl p-8 border border-sand flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-travertine border border-sand flex items-center justify-center text-cobalt font-serif text-xl font-semibold mb-6">02</div>
+                        <h3 class="text-xl font-serif text-charcoal mb-3">Kobaltblauwe patroondruk</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Na de eerste biscuitbak worden onze eigen botanische en geometrische motieven met kobaltpigment zorgvuldig aangebracht. De subtiele nuance in kleurdiepte maakt ieder stuk uniek.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-sand text-xs text-cobalt font-medium uppercase tracking-wider">Dag 6 – 12 • Decoratie</div>
+                </div>
+
+                <!-- Stap 3 -->
+                <div class="bg-white rounded-3xl p-8 border border-sand flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-travertine border border-sand flex items-center justify-center text-cobalt font-serif text-xl font-semibold mb-6">03</div>
+                        <h3 class="text-xl font-serif text-charcoal mb-3">Glazuren & Hoge Ovenbak</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Een transparant, waterdicht glazuur verzegelt het blauwe patroon. Op 1220°C versmelten klei en pigment tot een duurzaam, krasbestendig keramiek dat generaties meegaat.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-sand text-xs text-cobalt font-medium uppercase tracking-wider">Dag 13 – 18 • Afwerking</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== OVER ONS BANNER ==================== -->
+    <section id="over-ons" class="py-16 lg:py-24 bg-cobalt text-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <span class="text-xs uppercase tracking-[0.25em] text-blue-200 font-semibold">Over Atelier Azuur</span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif leading-tight">
+                Waar Nederlands erfgoed en zuidelijke warmte samenkomen.
+            </h2>
+            <p class="text-blue-100/90 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">
+                Opgericht vanuit een liefde voor traditioneel aardewerk en rustige, lichte interieurs. Wij produceren in kleine oplages zonder massaproductie, zodat elk object met aandacht op jouw tafel of sokkel staat.
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== FAQ & NIEUWSBRIEF ==================== -->
+    <section id="faq" class="py-16 lg:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <!-- FAQ Accordion -->
+                <div class="lg:col-span-7">
+                    <span class="text-xs uppercase tracking-[0.2em] text-cobalt font-semibold">Veelgestelde vragen</span>
+                    <h2 class="text-3xl sm:text-4xl font-serif mt-2 mb-8 text-charcoal">Goed om te weten</h2>
+
+                    <div class="space-y-3" id="faq-list">
+                        <!-- FAQ Item 1 -->
+                        <div class="faq-item bg-white rounded-2xl border border-sand overflow-hidden">
+                            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-medium text-charcoal hover:text-cobalt transition-colors">
+                                <span>Hoe wordt mijn keramiek veilig verzonden?</span>
+                                <svg class="faq-icon w-5 h-5 text-cobalt transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div class="faq-content hidden px-6 pb-5 text-sm text-muted leading-relaxed border-t border-sand/50 pt-4">
+                                Elke bestelling wordt dubbel verpakt in gerecycled honingraatkarton en schokabsorberend papier. Bestellingen vanaf €75 worden gratis verzonden binnen Nederland en België. Mocht er onderweg toch iets beschadigen, dan sturen wij direct kosteloos een nieuw exemplaar.
+                            </div>
+                        </div>
+
+                        <!-- FAQ Item 2 -->
+                        <div class="faq-item bg-white rounded-2xl border border-sand overflow-hidden">
+                            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-medium text-charcoal hover:text-cobalt transition-colors">
+                                <span>Zijn de vazen geschikt voor verse bloemen met water?</span>
+                                <svg class="faq-icon w-5 h-5 text-cobalt transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div class="faq-content hidden px-6 pb-5 text-sm text-muted leading-relaxed border-t border-sand/50 pt-4">
+                                Jazeker! Alle vazen en kannen zijn aan de binnenzijde volledig voorzien van een transparant, waterdicht glazuur. Je kunt ze dus probleemloos gebruiken voor zowel verse veldbloemen als droogboeketten.
+                            </div>
+                        </div>
+
+                        <!-- FAQ Item 3 -->
+                        <div class="faq-item bg-white rounded-2xl border border-sand overflow-hidden">
+                            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-medium text-charcoal hover:text-cobalt transition-colors">
+                                <span>Hoe onderhoud ik het keramiek het beste?</span>
+                                <svg class="faq-icon w-5 h-5 text-cobalt transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div class="faq-content hidden px-6 pb-5 text-sm text-muted leading-relaxed border-t border-sand/50 pt-4">
+                                Spoel de vaas na gebruik om met lauwwarm water en een zachte borstel. Om het matte keramiek en het kobaltblauwe patroon jarenlang op zijn mooist te houden, raden wij handwas aan in plaats van de vaatwasser.
+                            </div>
+                        </div>
+
+                        <!-- FAQ Item 4 -->
+                        <div class="faq-item bg-white rounded-2xl border border-sand overflow-hidden">
+                            <button type="button" class="faq-trigger w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-medium text-charcoal hover:text-cobalt transition-colors">
+                                <span>Kan ik een vaas op maat of als relatiegeschenk bestellen?</span>
+                                <svg class="faq-icon w-5 h-5 text-cobalt transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div class="faq-content hidden px-6 pb-5 text-sm text-muted leading-relaxed border-t border-sand/50 pt-4">
+                                Absoluut. Voor interieurontwerpers, horeca en zakelijke geschenken maken wij vanaf 10 stuks maatwerkseries met een eigen kleurtint of subtiele initialen aan de onderzijde. Neem hiervoor contact op via ons atelier.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nieuwsbrief Kaart -->
+                <div class="lg:col-span-5 flex items-center">
+                    <div class="w-full bg-travertine rounded-3xl p-8 sm:p-10 border border-sand">
+                        <span class="text-xs uppercase tracking-[0.2em] text-cobalt font-semibold">Atelier Brief</span>
+                        <h3 class="text-2xl sm:text-3xl font-serif mt-2 text-charcoal">Ontvang 10% welkomstkorting</h3>
+                        <p class="text-sm text-muted mt-3 leading-relaxed">
+                            Schrijf je in en krijg als eerste toegang tot nieuwe kleine oplages, seizoenspatronen en een kijkje achter de schermen in ons atelier.
+                        </p>
+                        <form id="newsletter-form" class="mt-6 space-y-3">
+                            <input type="email" id="newsletter-email" required placeholder="jouw@email.nl" class="w-full px-4 py-3.5 rounded-xl bg-white border border-sand text-sm text-charcoal placeholder:text-muted/70 focus:outline-none focus:border-cobalt transition-colors">
+                            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-cobalt hover:bg-delft text-white font-medium text-sm tracking-wide transition-colors">
+                                Inschrijven voor de nieuwsbrief
+                            </button>
+                        </form>
+                        <p id="newsletter-feedback" class="hidden mt-4 text-sm font-medium text-cobalt bg-white/80 px-4 py-3 rounded-xl border border-cobalt/20"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-travertine border-t border-sand py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="text-center md:text-left">
+                    <span class="font-serif text-xl tracking-[0.18em] font-semibold text-charcoal">ATELIER AZUUR</span>
+                    <p class="text-xs text-muted mt-1">Handgemaakt keramiek • Delft & Antwerpen</p>
+                </div>
+                <div class="flex items-center gap-6 text-xs text-muted">
+                    <a href="#collectie" class="hover:text-cobalt transition-colors">Collectie</a>
+                    <a href="#ambacht" class="hover:text-cobalt transition-colors">Het Ambacht</a>
+                    <a href="#faq" class="hover:text-cobalt transition-colors">Verzending & Retour</a>
+                    <span>© 2026 Atelier Azuur</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/50 backdrop-blur-sm">
+        <div class="bg-alabaster rounded-3xl max-w-2xl w-full border border-sand shadow-2xl overflow-hidden fade-in">
+            <div class="grid grid-cols-1 sm:grid-cols-2">
+                <div class="bg-travertine p-8 flex items-center justify-center border-b sm:border-b-0 sm:border-r border-sand">
+                    <div id="modal-svg-container" class="w-56 h-64 flex items-center justify-center"></div>
+                </div>
+                <div class="p-6 sm:p-8 flex flex-col justify-between relative">
+                    <button id="close-modal-btn" aria-label="Sluiten" class="absolute top-4 right-4 p-2 rounded-full hover:bg-travertine text-muted hover:text-charcoal transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <span id="modal-category" class="text-xs uppercase tracking-widest text-cobalt font-semibold">Vazen</span>
+                        <h3 id="modal-title" class="text-2xl font-serif text-charcoal mt-1">Productnaam</h3>
+                        <p id="modal-price" class="text-xl font-serif font-semibold text-cobalt mt-2">€79</p>
+                        <p id="modal-desc" class="text-sm text-muted mt-4 leading-relaxed"></p>
+                        <div class="mt-5 pt-4 border-t border-sand space-y-1.5 text-xs text-charcoal/80">
+                            <p>• Afmeting: <span id="modal-dims" class="font-medium"></span></p>
+                            <p>• Materiaal: Gebroken-wit steengoed met kobaltglazuur</p>
+                            <p>• Levertijd: 1–2 werkdagen</p>
+                        </div>
+                    </div>
+                    <button id="modal-add-btn" class="mt-6 w-full py-3.5 px-6 rounded-full bg-cobalt hover:bg-delft text-white text-sm font-medium transition-colors">
+                        Toevoegen aan winkelwagen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WINKELWAGEN DRAWER ==================== -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden bg-charcoal/40 backdrop-blur-xs transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-alabaster border-l border-sand shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-6 py-5 border-b border-sand flex items-center justify-between bg-white">
+            <h3 class="font-serif text-xl text-charcoal">Winkelwagen</h3>
+            <button id="close-cart-btn" aria-label="Winkelwagen sluiten" class="p-2 rounded-full hover:bg-travertine text-muted hover:text-charcoal transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Gratis Verzending Voortgangsbalk -->
+        <div class="px-6 py-3.5 bg-travertine border-b border-sand">
+            <p id="shipping-msg" class="text-xs font-medium text-charcoal mb-2">Nog €75 voor gratis verzending</p>
+            <div class="w-full h-1.5 bg-sand rounded-full overflow-hidden">
+                <div id="shipping-bar" class="h-full bg-cobalt rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Cart Items / Checkout Content -->
+        <div id="cart-body" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Dynamisch gevuld -->
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="cart-footer" class="p-6 bg-white border-t border-sand space-y-4">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-muted">
+                    <span>Verzendkosten</span>
+                    <span id="cart-shipping-cost">€5,95</span>
+                </div>
+                <div class="flex justify-between text-base font-semibold text-charcoal pt-2 border-t border-sand">
+                    <span>Totaal</span>
+                    <span id="cart-subtotal" class="font-serif text-lg text-cobalt">€0,00</span>
+                </div>
+            </div>
+            <button id="checkout-btn" class="w-full py-4 rounded-full bg-cobalt hover:bg-delft text-white font-medium text-sm tracking-wide transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                Bestelling afronden
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== TOAST NOTIFICATIE ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-charcoal text-white px-5 py-3 rounded-full shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <span class="w-2 h-2 rounded-full bg-azulejo"></span>
+            <span id="toast-msg">Toegevoegd aan winkelwagen</span>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGICA ==================== -->
+    <script>
+        // --- 1. BESPOKE SVG GENERATOR VOOR KERAMIEK ---
+        // Genereert gedetailleerde keramieken vazen, kannen en schalen met kobaltblauwe tegel- en bloempatronen
+        function createCeramicSVG({ shape = 'vase', pattern = 'botanisch', glossy = false, idSuffix = '1' }) {
+            const clipId = `clip-${shape}-${idSuffix}`;
+            const patId = `pat-${pattern}-${idSuffix}`;
+            const gradId = `grad-${idSuffix}`;
+
+            // Patroon definities in kobaltblauw (#1D3E8A, #2B59C3, #5A82D6)
+            let patternMarkup = '';
+            if (pattern === 'botanisch') {
+                patternMarkup = `
+                    <pattern id="${patId}" width="36" height="36" patternUnits="userSpaceOnUse">
+                        <rect width="36" height="36" fill="none"/>
+                        <!-- Subtiele tegellijnen -->
+                        <path d="M0 0 H36 V36" fill="none" stroke="#1D3E8A" stroke-opacity="0.14" stroke-width="0.6"/>
+                        <!-- 4-bladige kobaltbloem -->
+                        <g transform="translate(18,18)">
+                            <path d="M0,-12 C4,-6 4,-2 0,0 C-4,-2 -4,-6 0,-12 Z" fill="#1D3E8A"/>
+                            <path d="M0,12 C4,6 4,2 0,0 C-4,2 -4,6 0,12 Z" fill="#1D3E8A"/>
+                            <path d="M-12,0 C-6,-4 -2,-4 0,0 C-2,4 -6,4 -12,0 Z" fill="#2B59C3"/>
+                            <path d="M12,0 C6,-4 2,-4 0,0 C2,4 6,4 12,0 Z" fill="#2B59C3"/>
+                            <circle cx="0" cy="0" r="2.2" fill="#F7F4EE"/>
+                            <circle cx="0" cy="0" r="1" fill="#1D3E8A"/>
+                        </g>
+                        <!-- Hoekblaadjes -->
+                        <circle cx="0" cy="0" r="4" fill="#2B59C3" fill-opacity="0.7"/>
+                        <circle cx="36" cy="0" r="4" fill="#2B59C3" fill-opacity="0.7"/>
+                        <circle cx="0" cy="36" r="4" fill="#2B59C3" fill-opacity="0.7"/>
+                        <circle cx="36" cy="36" r="4" fill="#2B59C3" fill-opacity="0.7"/>
+                    </pattern>
+                `;
+            } else if (pattern === 'delfts') {
+                patternMarkup = `
+                    <pattern id="${patId}" width="32" height="32" patternUnits="userSpaceOnUse">
+                        <circle cx="16" cy="16" r="11" fill="none" stroke="#1D3E8A" stroke-width="1.2" stroke-dasharray="2 2"/>
+                        <path d="M16 7 L19 13 L25 16 L19 19 L16 25 L13 19 L7 16 L13 13 Z" fill="#1D3E8A" fill-opacity="0.88"/>
+                        <circle cx="16" cy="16" r="2.5" fill="#F7F4EE"/>
+                        <path d="M0 0 Q6 6 0 12 M32 0 Q26 6 32 12 M0 32 Q6 26 0 20 M32 32 Q26 26 32 20" fill="none" stroke="#2B59C3" stroke-width="1.2"/>
+                    </pattern>
+                `;
+            } else {
+                // Mediterraans Mozaïek (Azulejo)
+                patternMarkup = `
+                    <pattern id="${patId}" width="28" height="28" patternUnits="userSpaceOnUse">
+                        <path d="M14 0 L28 14 L14 28 L0 14 Z" fill="none" stroke="#1D3E8A" stroke-width="1.3"/>
+                        <path d="M14 4 L24 14 L14 24 L4 14 Z" fill="#2B59C3" fill-opacity="0.22"/>
+                        <path d="M14 8 L20 14 L14 20 L8 14 Z" fill="#1D3E8A"/>
+                        <circle cx="14" cy="14" r="2" fill="#F7F4EE"/>
+                        <circle cx="0" cy="0" r="3" fill="#1D3E8A"/>
+                        <circle cx="28" cy="0" r="3" fill="#1D3E8A"/>
+                        <circle cx="0" cy="28" r="3" fill="#1D3E8A"/>
+                        <circle cx="28" cy="28" r="3" fill="#1D3E8A"/>
+                    </pattern>
+                `;
+            }
+
+            // Vormpaden (Vaas, Kan, Schaal)
+            let bodyPath = '';
+            let patternBandY = 82;
+            let patternBandH = 128;
+            let extraDetail = '';
+
+            if (shape === 'vase') {
+                bodyPath = `M 92 42 C 92 42, 106 38, 120 38 C 134 38, 148 42, 148 42 C 142 56, 140 68, 148 80 C 174 102, 178 148, 162 192 C 154 214, 146 226, 144 232 L 96 232 C 94 226, 86 214, 78 192 C 62 148, 66 102, 92 80 C 100 68, 98 56, 92 42 Z`;
+                extraDetail = `<ellipse cx="120" cy="42" rx="28" ry="5" fill="#E8E2D6" stroke="#D5CEC0" stroke-width="1"/>`;
+            } else if (shape === 'pitcher') {
+                bodyPath = `M 98 46 C 110 42, 134 42, 144 48 C 140 64, 140 76, 150 92 C 170 120, 170 170, 154 210 C 148 224, 142 232, 140 232 L 100 232 C 94 224, 82 190, 76 156 C 72 124, 84 96, 98 80 C 104 68, 102 58, 98 46 Z`;
+                patternBandY = 92;
+                patternBandH = 115;
+                // Oor van de kan
+                extraDetail = `
+                    <path d="M 143 60 C 182 62, 188 128, 162 152" fill="none" stroke="#EFECE6" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M 143 60 C 182 62, 188 128, 162 152" fill="none" stroke="#D8D1C4" stroke-width="1.5" stroke-linecap="round"/>
+                `;
+            } else {
+                // Schaal
+                bodyPath = `M 42 138 C 42 138, 80 132, 120 132 C 160 132, 198 138, 198 138 C 194 182, 170 218, 146 232 L 94 232 C 70 218, 46 182, 42 138 Z`;
+                patternBandY = 148;
+                patternBandH = 74;
+                extraDetail = `<ellipse cx="120" cy="138" rx="78" ry="10" fill="#E6E0D4" stroke="#D5CEC0" stroke-width="1"/>`;
+            }
+
+            const glossOverlay = glossy
+                ? `<path d="${bodyPath}" fill="url(#gloss-${idSuffix})" opacity="0.65"/>`
+                : `<path d="${bodyPath}" fill="url(#matte-${idSuffix})" opacity="0.35"/>`;
+
+            return `
+                <svg viewBox="0 0 240 280" class="w-full h-full max-h-[380px] drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        ${patternMarkup}
+                        <clipPath id="${clipId}">
+                            <path d="${bodyPath}"/>
+                        </clipPath>
+                        <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#E5DFD3"/>
+                            <stop offset="32%" stop-color="#FAF8F3"/>
+                            <stop offset="68%" stop-color="#F2EEE5"/>
+                            <stop offset="100%" stop-color="#D6CFC2"/>
+                        </linearGradient>
+                        <linearGradient id="gloss-${idSuffix}" x1="15%" y1="0%" x2="85%" y2="100%">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+                            <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+                            <stop offset="100%" stop-color="#1F242D" stop-opacity="0.15"/>
+                        </linearGradient>
+                        <linearGradient id="matte-${idSuffix}" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#1F242D" stop-opacity="0.12"/>
+                            <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+                            <stop offset="100%" stop-color="#1F242D" stop-opacity="0.2"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Ronde Travertijn Sokkel (Plinth) -->
+                    <ellipse cx="120" cy="252" rx="78" ry="16" fill="#D5CEC1" opacity="0.5"/>
+                    <path d="M 48 238 C 48 228, 192 228, 192 238 L 192 248 C 192 260, 48 260, 48 248 Z" fill="#DED7CA" stroke="#CFC7B8" stroke-width="1"/>
+                    <ellipse cx="120" cy="238" rx="72" ry="13" fill="#EAE4D9" stroke="#D5CEC0" stroke-width="1"/>
+                    <!-- Contactschaduw op sokkel -->
+                    <ellipse cx="120" cy="234" rx="34" ry="6" fill="#1F242D" opacity="0.14"/>
+
+                    <!-- Extra detail (oor / rand) -->
+                    ${extraDetail}
+
+                    <!-- Keramiek Basisvorm -->
+                    <path d="${bodyPath}" fill="url(#${gradId})" stroke="#D6CFC2" stroke-width="1"/>
+
+                    <!-- Blauw Patroon Band (geclipt binnen de vorm) -->
+                    <g clip-path="url(#${clipId})">
+                        <rect x="30" y="${patternBandY}" width="180" height="${patternBandH}" fill="url(#${patId})"/>
+                        <!-- Boven- en onderrandlijn van het patroon -->
+                        <line x1="30" y1="${patternBandY}" x2="210" y2="${patternBandY}" stroke="#1D3E8A" stroke-width="1.2" stroke-opacity="0.6"/>
+                        <line x1="30" y1="${patternBandY + patternBandH}" x2="210" y2="${patternBandY + patternBandH}" stroke="#1D3E8A" stroke-width="1.2" stroke-opacity="0.6"/>
+                    </g>
+
+                    <!-- Lichtval & Glazuur Glans -->
+                    ${glossOverlay}
+                </svg>
+            `;
+        }
+
+        // --- 2. PRODUCTDATA VOOR DE COLLECTIE ---
+        const products = [
+            {
+                id: 'vaas-botanica',
+                name: 'Azuur Botanica Vaas',
+                category: 'Vazen',
+                price: 79,
+                dims: 'Ø 18 cm × H 30 cm',
+                shape: 'vase',
+                pattern: 'botanisch',
+                glossy: false,
+                desc: 'Onze signatuurvaas met verfijnde kobaltblauwe bloem- en bladtegels op warm mat keramiek. Tijdloos met zowel een enkel takje als een vol veldboeket.'
+            },
+            {
+                id: 'vaas-delfts',
+                name: 'Delftse Rozet Vaas',
+                category: 'Vazen',
+                price: 89,
+                dims: 'Ø 20 cm × H 34 cm',
+                shape: 'vase',
+                pattern: 'delfts',
+                glossy: true,
+                desc: 'Geïnspireerd op 17e-eeuwse Delftse rozetten, uitgevoerd in een zacht glanzend glazuur dat het diepe kobaltblauw prachtig laat spreken.'
+            },
+            {
+                id: 'kan-azulejo',
+                name: 'Azulejo Waterkan',
+                category: 'Kannen',
+                price: 64,
+                dims: 'Ø 14 cm × H 24 cm (1,4 L)',
+                shape: 'pitcher',
+                pattern: 'mozaiek',
+                glossy: true,
+                desc: 'Handgevormde schenkkan met geometrisch mediterraans tegelmotief. Ideaal voor aan een zomerse eettafel of als decoratieve bloemenkan.'
+            },
+            {
+                id: 'schaal-botanica',
+                name: 'Botanica Fruitschaal',
+                category: 'Schalen',
+                price: 58,
+                dims: 'Ø 26 cm × H 11 cm',
+                shape: 'bowl',
+                pattern: 'botanisch',
+                glossy: false,
+                desc: 'Royale keramieken schaal op een subtiele voet. Perfect voor citrusvruchten op het aanrecht of als blikvanger op de salontafel.'
+            },
+            {
+                id: 'kan-delfts',
+                name: 'Atelier Schenkkan Klein',
+                category: 'Kannen',
+                price: 52,
+                dims: 'Ø 12 cm × H 20 cm (0,9 L)',
+                shape: 'pitcher',
+                pattern: 'delfts',
+                glossy: false,
+                desc: 'Compacte karaf met klassieke blauwe stermotieven en een ergonomisch handgevormd oor.'
+            },
+            {
+                id: 'schaal-mozaiek',
+                name: 'Mozaïek Serveerschaal',
+                category: 'Schalen',
+                price: 68,
+                dims: 'Ø 28 cm × H 12 cm',
+                shape: 'bowl',
+                pattern: 'mozaiek',
+                glossy: true,
+                desc: 'Diepe serveerschaal met een verfijnd azulejo-patroon en krasbestendig glazuur aan de binnenzijde.'
+            }
+        ];
+
+        // --- 3. APPLICATIE STATE ---
+        let cart = [];
+
+        // --- 4. INITIALISATIE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render Hero Vaas
+            document.getElementById('hero-vase-container').innerHTML = createCeramicSVG({
+                shape: 'vase',
+                pattern: 'botanisch',
+                glossy: false,
+                idSuffix: 'hero'
+            });
+
+            renderCollection('Alles');
+            updateCartUI();
+            initEventListeners();
+            init3DStudio();
+        });
+
+        // --- 5. INTERACTIEVE 3D FOTO & KERAMIEK STUDIO (Three.js) ---
+        const studioState = {
+            shape: 'klassiek',
+            shapeLabel: 'Klassieke Vaas',
+            price: 79,
+            finish: 'mat',
+            basePattern: 'botanisch',
+            backdrop: 'zand',
+            layerType: 'stamp', // 'none' | 'stamp' | 'photo'
+            stampId: 'bloem',
+            uploadedImage: null,
+            photoFilter: 'delft', // 'original' | 'delft'
+            posX: 180,     // 0 - 360 graden
+            posY: 52,      // 15 - 85 %
+            scale: 42,     // 12 - 95 %
+            rotation: 0,   // -180 - 180 graden
+            opacity: 92,   // 20 - 100 %
+            autoRotate: false
+        };
+
+        let threeScene, threeCamera, threeRenderer, vaseMesh, vaseMaterial, vaseTexture;
+        let studioAmbientLight, studioHemiLight, studioDirLight, studioRimLight;
+        let texCanvas, texCtx, uvCanvas, uvCtx;
+        let camTheta = 0.0;       // Horizontale camerahoek
+        let camPhi = 1.32;        // Verticale camerahoek
+        let camRadius = 5.4;      // Zoom-afstand
+        let targetTheta = null;   // Voor vloeiend draaien naar de foto
+
+        // 4 Professionele Photoshoot Studio-achtergronden & bijbehorende belichting
+        const STUDIO_BACKDROPS = {
+            zand: {
+                label: 'Warm Zand',
+                center: '#ece4d8',
+                mid: '#ddd2c1',
+                edge: '#c7b8a3',
+                ambientColor: 0xfff8ee,
+                ambientIntensity: 0.72,
+                hemiSky: 0xfffbf4,
+                hemiGround: 0xd6c7b2,
+                hemiIntensity: 0.52,
+                dirColor: 0xfff4e2,
+                dirIntensity: 0.90,
+                rimColor: 0xffe8cc,
+                rimIntensity: 0.42
+            },
+            grijs: {
+                label: 'Studio Grijs',
+                center: '#e5e7eb',
+                mid: '#cfd4dc',
+                edge: '#aeb4bc',
+                ambientColor: 0xffffff,
+                ambientIntensity: 0.70,
+                hemiSky: 0xffffff,
+                hemiGround: 0xb8bec7,
+                hemiIntensity: 0.50,
+                dirColor: 0xf8fafc,
+                dirIntensity: 0.88,
+                rimColor: 0xdbeafe,
+                rimIntensity: 0.45
+            },
+            antraciet: {
+                label: 'Moody Antraciet',
+                center: '#3f454f',
+                mid: '#282d35',
+                edge: '#16191e',
+                ambientColor: 0xe2e8f0,
+                ambientIntensity: 0.55,
+                hemiSky: 0xcbd5e1,
+                hemiGround: 0x1e293b,
+                hemiIntensity: 0.42,
+                dirColor: 0xfff5e8,
+                dirIntensity: 1.15,
+                rimColor: 0x93c5fd,
+                rimIntensity: 0.85
+            },
+            terracotta: {
+                label: 'Zacht Terracotta',
+                center: '#e7cbb9',
+                mid: '#d4ab94',
+                edge: '#b8846c',
+                ambientColor: 0xfff3ea,
+                ambientIntensity: 0.72,
+                hemiSky: 0xfff6f0,
+                hemiGround: 0xc9967e,
+                hemiIntensity: 0.52,
+                dirColor: 0xffeedd,
+                dirIntensity: 0.92,
+                rimColor: 0xffd7ba,
+                rimIntensity: 0.48
+            }
+        };
+
+        // Genereert een cyclorama studio-gradiënt met subtiele softbox-gloed en vignettering voor Three.js
+        function createStudioBackdropTexture(preset) {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+
+            // Zachte radiale studio-cyclorama gradiënt
+            const grad = ctx.createRadialGradient(256, 215, 35, 256, 256, 360);
+            grad.addColorStop(0, preset.center);
+            grad.addColorStop(0.55, preset.mid);
+            grad.addColorStop(1, preset.edge);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Subtiele warme softbox-reflectie bovenaan
+            const topGlow = ctx.createRadialGradient(256, 50, 10, 256, 70, 220);
+            topGlow.addColorStop(0, 'rgba(255, 252, 245, 0.22)');
+            topGlow.addColorStop(1, 'rgba(255, 252, 245, 0)');
+            ctx.fillStyle = topGlow;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Zachte photoshoot-vignettering aan de randen
+            const vig = ctx.createRadialGradient(256, 256, 175, 256, 256, 365);
+            vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            vig.addColorStop(1, 'rgba(18, 16, 14, 0.18)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, 0, 512, 512);
+
+            return new THREE.CanvasTexture(c);
+        }
+
+        // Genereert een zachte contactschaduw-textuur voor onder de travertijn sokkel
+        function createContactShadowTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(128, 128, 22, 128, 128, 122);
+            g.addColorStop(0, 'rgba(24, 20, 16, 0.42)');
+            g.addColorStop(0.55, 'rgba(24, 20, 16, 0.18)');
+            g.addColorStop(1, 'rgba(24, 20, 16, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 256, 256);
+            return new THREE.CanvasTexture(c);
+        }
+
+        // Past de geselecteerde photoshoot-achtergrond en studiobelichting live toe op de Three.js scene
+        function applyStudioBackdrop(key) {
+            const preset = STUDIO_BACKDROPS[key] || STUDIO_BACKDROPS.zand;
+            studioState.backdrop = key;
+
+            if (threeScene) {
+                if (threeScene.background && threeScene.background.dispose) {
+                    threeScene.background.dispose();
+                }
+                threeScene.background = createStudioBackdropTexture(preset);
+            }
+
+            if (studioAmbientLight) {
+                studioAmbientLight.color.setHex(preset.ambientColor);
+                studioAmbientLight.intensity = preset.ambientIntensity;
+            }
+            if (studioHemiLight) {
+                studioHemiLight.color.setHex(preset.hemiSky);
+                studioHemiLight.groundColor.setHex(preset.hemiGround);
+                studioHemiLight.intensity = preset.hemiIntensity;
+            }
+            if (studioDirLight) {
+                studioDirLight.color.setHex(preset.dirColor);
+                studioDirLight.intensity = preset.dirIntensity;
+            }
+            if (studioRimLight) {
+                studioRimLight.color.setHex(preset.rimColor);
+                studioRimLight.intensity = preset.rimIntensity;
+            }
+
+            const nameEl = document.getElementById('studio-backdrop-name');
+            if (nameEl) nameEl.textContent = preset.label;
+        }
+
+        // Genereert het 2D-profiel (Vector2-punten) voor Three.js LatheGeometry per vaasvorm
+        function getVaseProfilePoints(shape) {
+            if (shape === 'bolvaas') {
+                return [
+                    new THREE.Vector2(0.0, 0.0),
+                    new THREE.Vector2(0.68, 0.0),
+                    new THREE.Vector2(0.92, 0.25),
+                    new THREE.Vector2(1.24, 0.85),
+                    new THREE.Vector2(1.26, 1.38),
+                    new THREE.Vector2(1.02, 1.88),
+                    new THREE.Vector2(0.62, 2.22),
+                    new THREE.Vector2(0.66, 2.44),
+                    new THREE.Vector2(0.76, 2.55),
+                    new THREE.Vector2(0.70, 2.58),
+                    new THREE.Vector2(0.56, 2.38)
+                ];
+            }
+            if (shape === 'cilinder') {
+                return [
+                    new THREE.Vector2(0.0, 0.0),
+                    new THREE.Vector2(0.72, 0.0),
+                    new THREE.Vector2(0.76, 0.18),
+                    new THREE.Vector2(0.78, 1.25),
+                    new THREE.Vector2(0.77, 2.35),
+                    new THREE.Vector2(0.80, 2.72),
+                    new THREE.Vector2(0.73, 2.75),
+                    new THREE.Vector2(0.68, 2.55)
+                ];
+            }
+            // Klassieke Vaas (zoals Atelier Azuur mockup)
+            return [
+                new THREE.Vector2(0.0, 0.0),
+                new THREE.Vector2(0.62, 0.0),
+                new THREE.Vector2(0.74, 0.28),
+                new THREE.Vector2(1.02, 0.95),
+                new THREE.Vector2(1.08, 1.50),
+                new THREE.Vector2(0.88, 1.98),
+                new THREE.Vector2(0.56, 2.28),
+                new THREE.Vector2(0.58, 2.52),
+                new THREE.Vector2(0.74, 2.72),
+                new THREE.Vector2(0.68, 2.75),
+                new THREE.Vector2(0.50, 2.50)
+            ];
+        }
+
+        function init3DStudio() {
+            const container = document.getElementById('three-canvas-container');
+            if (!container || typeof THREE === 'undefined') return;
+
+            // Offscreen canvas voor de dynamische keramiektextuur + 2D UV-positiepaneel
+            texCanvas = document.createElement('canvas');
+            texCanvas.width = 1024;
+            texCanvas.height = 512;
+            texCtx = texCanvas.getContext('2d');
+
+            uvCanvas = document.getElementById('uv-pad-canvas');
+            uvCtx = uvCanvas.getContext('2d');
+
+            const width = container.clientWidth || 520;
+            const height = container.clientHeight || 520;
+
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+
+            // Renderer met preserveDrawingBuffer voor 3D-snapshots naar winkelwagen (inclusief photoshoot-achtergrond)
+            threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+            threeRenderer.setSize(width, height);
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            threeRenderer.shadowMap.enabled = true;
+            threeRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(threeRenderer.domElement);
+
+            // Realistische studiobelichting (dynamisch afgestemd op het gekozen photoshoot-thema)
+            studioAmbientLight = new THREE.AmbientLight(0xfff8ee, 0.72);
+            threeScene.add(studioAmbientLight);
+
+            studioHemiLight = new THREE.HemisphereLight(0xfffbf4, 0xd6c7b2, 0.52);
+            threeScene.add(studioHemiLight);
+
+            studioDirLight = new THREE.DirectionalLight(0xfff4e2, 0.90);
+            studioDirLight.position.set(4, 7, 5);
+            studioDirLight.castShadow = true;
+            studioDirLight.shadow.mapSize.width = 1024;
+            studioDirLight.shadow.mapSize.height = 1024;
+            threeScene.add(studioDirLight);
+
+            studioRimLight = new THREE.DirectionalLight(0xffe8cc, 0.42);
+            studioRimLight.position.set(-5, 4, -4);
+            threeScene.add(studioRimLight);
+
+            // Pas standaard photoshoot studio-achtergrond (Warm Zand) toe
+            applyStudioBackdrop(studioState.backdrop);
+
+            // Zachte realistische contactschaduw onder de travertijn sokkel
+            const shadowPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(4.4, 4.4),
+                new THREE.MeshBasicMaterial({
+                    map: createContactShadowTexture(),
+                    transparent: true,
+                    depthWrite: false
+                })
+            );
+            shadowPlane.rotation.x = -Math.PI / 2;
+            shadowPlane.position.y = -0.325;
+            threeScene.add(shadowPlane);
+
+            // Natuurstenen (Travertijn) Sokkel
+            const plinthGeo = new THREE.CylinderGeometry(1.45, 1.52, 0.32, 48);
+            const plinthMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.88, metalness: 0.02 });
+            const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+            plinth.position.y = -0.16;
+            plinth.receiveShadow = true;
+            threeScene.add(plinth);
+
+            // Keramiek Textuur & Materiaal
+            vaseTexture = new THREE.CanvasTexture(texCanvas);
+            vaseTexture.anisotropy = 4;
+            vaseMaterial = new THREE.MeshStandardMaterial({
+                map: vaseTexture,
+                roughness: 0.65,
+                metalness: 0.03,
+                side: THREE.DoubleSide
+            });
+
+            // Bouw 3D Vaas
+            buildVaseMesh();
+            redrawStudioTexture();
+            setup3DInteractions(container);
+            setupUVPadInteractions();
+            setupStudioControls();
+
+            // Responsive resize
+            window.addEventListener('resize', () => {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                if (w > 0 && h > 0) {
+                    threeCamera.aspect = w / h;
+                    threeCamera.updateProjectionMatrix();
+                    threeRenderer.setSize(w, h);
+                }
+            });
+
+            // Animatielus
+            function animate3D() {
+                requestAnimationFrame(animate3D);
+                if (targetTheta !== null) {
+                    const diff = targetTheta - camTheta;
+                    camTheta += diff * 0.1;
+                    if (Math.abs(diff) < 0.01) targetTheta = null;
+                } else if (studioState.autoRotate) {
+                    camTheta += 0.008;
+                }
+
+                const lookY = 1.32;
+                threeCamera.position.x = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+                threeCamera.position.y = lookY + camRadius * Math.cos(camPhi);
+                threeCamera.position.z = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+                threeCamera.lookAt(0, lookY, 0);
+                threeRenderer.render(threeScene, threeCamera);
+            }
+            animate3D();
+        }
+
+        function buildVaseMesh() {
+            if (vaseMesh) {
+                threeScene.remove(vaseMesh);
+                vaseMesh.geometry.dispose();
+            }
+            const points = getVaseProfilePoints(studioState.shape);
+            const geo = new THREE.LatheGeometry(points, 64);
+            vaseMesh = new THREE.Mesh(geo, vaseMaterial);
+            vaseMesh.castShadow = true;
+            vaseMesh.receiveShadow = true;
+            // Draai zodat 180° (midden van UV-kaart) standaard naar voren wijst
+            vaseMesh.rotation.y = Math.PI / 2;
+            threeScene.add(vaseMesh);
+        }
+
+        // Tekent basispatroon + geüploade foto of keramiek-stempel op de 3D-textuur én het 2D UV-paneel
+        function redrawStudioTexture() {
+            if (!texCtx) return;
+            const W = texCanvas.width;
+            const H = texCanvas.height;
+
+            // 1. Warm porseleinwit als basis
+            texCtx.fillStyle = '#F7F4EC';
+            texCtx.fillRect(0, 0, W, H);
+
+            // 2. Basispatroon tekenen in de middenband van de vaas
+            if (studioState.basePattern !== 'geen') {
+                drawBasePatternOnCanvas(texCtx, W, H, studioState.basePattern);
+            }
+
+            // 3. Verplaatsbare laag (eigen foto of keramiek-stempel)
+            if (studioState.layerType !== 'none') {
+                const cx = (studioState.posX / 360) * W;
+                const cy = (1 - studioState.posY / 100) * H; // Y=0 is bovenkant op canvas
+                const sizePx = (studioState.scale / 100) * H * 0.85;
+                const rad = (studioState.rotation * Math.PI) / 180;
+
+                // Teken ook wrap-around kopieën links/rechts zodat de foto naadloos over de 0°/360° naad loopt
+                [-W, 0, W].forEach(offsetX => {
+                    texCtx.save();
+                    texCtx.globalAlpha = studioState.opacity / 100;
+                    texCtx.translate(cx + offsetX, cy);
+                    texCtx.rotate(rad);
+
+                    if (studioState.layerType === 'photo' && studioState.uploadedImage) {
+                        drawImageWithCeramicFilter(texCtx, studioState.uploadedImage, sizePx, studioState.photoFilter);
+                    } else if (studioState.layerType === 'stamp') {
+                        drawCeramicStamp(texCtx, studioState.stampId, sizePx);
+                    }
+                    texCtx.restore();
+                });
+            }
+
+            if (vaseTexture) vaseTexture.needsUpdate = true;
+            redrawUVPad();
+        }
+
+        function drawBasePatternOnCanvas(ctx, W, H, type) {
+            ctx.save();
+            const bandTop = H * 0.16;
+            const bandH = H * 0.68;
+            ctx.strokeStyle = 'rgba(29, 62, 138, 0.45)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, bandTop); ctx.lineTo(W, bandTop);
+            ctx.moveTo(0, bandTop + bandH); ctx.lineTo(W, bandTop + bandH);
+            ctx.stroke();
+
+            const cols = 12;
+            const rows = 4;
+            const cellW = W / cols;
+            const cellH = bandH / rows;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const x = c * cellW + cellW / 2;
+                    const y = bandTop + r * cellH + cellH / 2;
+                    ctx.save();
+                    ctx.translate(x, y);
+
+                    if (type === 'botanisch') {
+                        ctx.fillStyle = 'rgba(29, 62, 138, 0.78)';
+                        for (let i = 0; i < 4; i++) {
+                            ctx.rotate(Math.PI / 2);
+                            ctx.beginPath();
+                            ctx.ellipse(0, -cellH * 0.24, cellW * 0.11, cellH * 0.2, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.fillStyle = '#F7F4EC';
+                        ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+                    } else if (type === 'delfts') {
+                        ctx.strokeStyle = 'rgba(29, 62, 138, 0.75)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.arc(0, 0, cellH * 0.34, 0, Math.PI * 2); ctx.stroke();
+                        ctx.fillStyle = 'rgba(43, 89, 195, 0.85)';
+                        ctx.beginPath();
+                        for (let i = 0; i < 8; i++) {
+                            const a = (i * Math.PI) / 4;
+                            const rad = i % 2 === 0 ? cellH * 0.28 : cellH * 0.12;
+                            ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                        }
+                        ctx.closePath(); ctx.fill();
+                    } else if (type === 'azulejo') {
+                        ctx.strokeStyle = 'rgba(29, 62, 138, 0.75)';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(0, -cellH * 0.42); ctx.lineTo(cellW * 0.42, 0);
+                        ctx.lineTo(0, cellH * 0.42); ctx.lineTo(-cellW * 0.42, 0);
+                        ctx.closePath(); ctx.stroke();
+                        ctx.fillStyle = 'rgba(43, 89, 195, 0.32)';
+                        ctx.fill();
+                    } else if (type === 'medaillon') {
+                        ctx.strokeStyle = 'rgba(29, 62, 138, 0.7)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, cellW * 0.36, cellH * 0.38, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.fillStyle = 'rgba(29, 62, 138, 0.65)';
+                        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawCeramicStamp(ctx, stampId, size) {
+            const r = size / 2;
+            ctx.save();
+            // Subtiele porselein-achtergrondcirkel zodat het motief mooi afsteekt
+            ctx.fillStyle = 'rgba(247, 244, 236, 0.88)';
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#1D3E8A';
+            ctx.lineWidth = Math.max(3, size * 0.025);
+            ctx.stroke();
+
+            if (stampId === 'bloem') {
+                ctx.fillStyle = '#1D3E8A';
+                for (let i = 0; i < 6; i++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath();
+                    ctx.ellipse(0, -r * 0.42, r * 0.22, r * 0.36, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#F7F4EC';
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+            } else if (stampId === 'tak') {
+                ctx.strokeStyle = '#1D3E8A';
+                ctx.lineWidth = Math.max(4, size * 0.03);
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.55, r * 0.55);
+                ctx.quadraticCurveTo(0, 0, r * 0.55, -r * 0.55);
+                ctx.stroke();
+                ctx.fillStyle = '#2B59C3';
+                [[-0.25, 0.25, -0.6], [0.05, -0.05, 0.8], [0.3, -0.3, -0.5]].forEach(([bx, by, ang]) => {
+                    ctx.save();
+                    ctx.translate(r * bx, r * by);
+                    ctx.rotate(ang);
+                    ctx.beginPath(); ctx.ellipse(0, -r * 0.18, r * 0.11, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                });
+            } else if (stampId === 'tegel') {
+                ctx.strokeStyle = '#1D3E8A';
+                ctx.lineWidth = Math.max(3, size * 0.025);
+                ctx.strokeRect(-r * 0.55, -r * 0.55, r * 1.1, r * 1.1);
+                ctx.fillStyle = '#2B59C3';
+                ctx.beginPath();
+                ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.55, 0); ctx.lineTo(0, r * 0.55); ctx.lineTo(-r * 0.55, 0);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#F7F4EC';
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
+            } else {
+                // Medaillon
+                ctx.strokeStyle = '#1D3E8A';
+                ctx.lineWidth = Math.max(3, size * 0.02);
+                ctx.setLineDash([8, 6]);
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#1D3E8A';
+                ctx.font = `italic ${Math.round(r * 0.52)}px "Playfair Display", serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Azuur', 0, 2);
+            }
+            ctx.restore();
+        }
+
+        function drawImageWithCeramicFilter(ctx, img, sizePx, filterMode) {
+            const aspect = img.width / img.height || 1;
+            const drawW = aspect >= 1 ? sizePx : sizePx * aspect;
+            const drawH = aspect >= 1 ? sizePx / aspect : sizePx;
+
+            if (filterMode === 'original') {
+                ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+                return;
+            }
+
+            // Delfts Blauw / Kobalt Keramiek duotone filter
+            const temp = document.createElement('canvas');
+            const tw = Math.max(64, Math.min(360, Math.round(drawW)));
+            const th = Math.max(64, Math.min(360, Math.round(drawH)));
+            temp.width = tw;
+            temp.height = th;
+            const tctx = temp.getContext('2d');
+            tctx.drawImage(img, 0, 0, tw, th);
+
+            const imgData = tctx.getImageData(0, 0, tw, th);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+                // Meng donker kobaltblauw (#1D3E8A = 29, 62, 138) met warm porseleinwit (#F7F4EC = 247, 244, 236)
+                d[i]     = Math.round(29  + lum * (247 - 29));
+                d[i + 1] = Math.round(62  + lum * (244 - 62));
+                d[i + 2] = Math.round(138 + lum * (236 - 138));
+            }
+            tctx.putImageData(imgData, 0, 0);
+            ctx.drawImage(temp, -drawW / 2, -drawH / 2, drawW, drawH);
+        }
+
+        function redrawUVPad() {
+            if (!uvCtx || !texCanvas) return;
+            const w = uvCanvas.width;
+            const h = uvCanvas.height;
+            uvCtx.clearRect(0, 0, w, h);
+            // Teken de actuele vaastextuur als achtergrond op het 2D-positiepaneel
+            uvCtx.drawImage(texCanvas, 0, 0, w, h);
+
+            // Teken richtkruis & sleephandvat voor de actieve laag
+            if (studioState.layerType !== 'none') {
+                const px = (studioState.posX / 360) * w;
+                const py = (1 - studioState.posY / 100) * h;
+
+                uvCtx.strokeStyle = '#1D3E8A';
+                uvCtx.lineWidth = 1.5;
+                uvCtx.setLineDash([4, 3]);
+                uvCtx.beginPath();
+                uvCtx.moveTo(px, 0); uvCtx.lineTo(px, h);
+                uvCtx.moveTo(0, py); uvCtx.lineTo(w, py);
+                uvCtx.stroke();
+                uvCtx.setLineDash([]);
+
+                uvCtx.fillStyle = '#1D3E8A';
+                uvCtx.beginPath();
+                uvCtx.arc(px, py, 7, 0, Math.PI * 2);
+                uvCtx.fill();
+                uvCtx.strokeStyle = '#FFFFFF';
+                uvCtx.lineWidth = 2;
+                uvCtx.stroke();
+            }
+
+            document.getElementById('uv-coords-label').textContent = `${Math.round(studioState.posX)}° • Hoogte ${Math.round(studioState.posY)}%`;
+        }
+
+        function setup3DInteractions(container) {
+            let isDragging = false;
+            let prevX = 0, prevY = 0;
+
+            const onDown = (x, y) => {
+                isDragging = true;
+                prevX = x; prevY = y;
+                targetTheta = null;
+            };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                const dx = x - prevX;
+                const dy = y - prevY;
+                prevX = x; prevY = y;
+                camTheta -= dx * 0.01;
+                camPhi = Math.max(0.45, Math.min(2.15, camPhi - dy * 0.008));
+            };
+            const onUp = () => { isDragging = false; };
+
+            container.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onUp);
+
+            container.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchmove', e => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            container.addEventListener('touchend', onUp);
+
+            container.addEventListener('wheel', e => {
+                e.preventDefault();
+                camRadius = Math.max(3.2, Math.min(8.2, camRadius + e.deltaY * 0.004));
+            }, { passive: false });
+        }
+
+        function setupUVPadInteractions() {
+            let draggingUV = false;
+
+            const updateFromClientPos = (clientX, clientY) => {
+                const rect = uvCanvas.getBoundingClientRect();
+                const u = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const v = Math.max(0.15, Math.min(0.85, 1 - (clientY - rect.top) / rect.height));
+                studioState.posX = Math.round(u * 360);
+                studioState.posY = Math.round(v * 100);
+                syncSlidersFromState();
+                redrawStudioTexture();
+            };
+
+            uvCanvas.addEventListener('mousedown', e => { draggingUV = true; updateFromClientPos(e.clientX, e.clientY); });
+            window.addEventListener('mousemove', e => { if (draggingUV) updateFromClientPos(e.clientX, e.clientY); });
+            window.addEventListener('mouseup', () => { draggingUV = false; });
+
+            uvCanvas.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    draggingUV = true;
+                    updateFromClientPos(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            uvCanvas.addEventListener('touchmove', e => {
+                if (draggingUV && e.touches.length === 1) {
+                    updateFromClientPos(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            uvCanvas.addEventListener('touchend', () => { draggingUV = false; });
+        }
+
+        function syncSlidersFromState() {
+            document.getElementById('slider-pos-x').value = studioState.posX;
+            document.getElementById('val-pos-x').textContent = `${studioState.posX}°`;
+            document.getElementById('slider-pos-y').value = studioState.posY;
+            document.getElementById('val-pos-y').textContent = `${studioState.posY}%`;
+            document.getElementById('slider-scale').value = studioState.scale;
+            document.getElementById('val-scale').textContent = `${studioState.scale}%`;
+            document.getElementById('slider-rot').value = studioState.rotation;
+            document.getElementById('val-rot').textContent = `${studioState.rotation}°`;
+            document.getElementById('slider-opacity').value = studioState.opacity;
+            document.getElementById('val-opacity').textContent = `${studioState.opacity}%`;
+
+            const removeBtn = document.getElementById('btn-remove-layer');
+            if (studioState.layerType === 'none') removeBtn.classList.add('hidden');
+            else removeBtn.classList.remove('hidden');
+        }
+
+        function setupStudioControls() {
+            syncSlidersFromState();
+
+            // Zoom & Camera knoppen
+            document.getElementById('btn-zoom-in').addEventListener('click', () => { camRadius = Math.max(3.2, camRadius - 0.6); });
+            document.getElementById('btn-zoom-out').addEventListener('click', () => { camRadius = Math.min(8.2, camRadius + 0.6); });
+
+            // Photoshoot Studio Achtergrond-kiezer
+            document.querySelectorAll('.backdrop-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.backdrop-btn').forEach(b => {
+                        b.classList.remove('border-2', 'border-cobalt', 'ring-2', 'ring-cobalt/30');
+                        b.classList.add('border', 'border-charcoal/25');
+                    });
+                    btn.classList.remove('border', 'border-charcoal/25');
+                    btn.classList.add('border-2', 'border-cobalt', 'ring-2', 'ring-cobalt/30');
+                    applyStudioBackdrop(btn.dataset.backdrop);
+                });
+            });
+
+            document.getElementById('btn-reset-view').addEventListener('click', () => {
+                targetTheta = 0.0;
+                camPhi = 1.32;
+                camRadius = 5.4;
+            });
+            document.getElementById('btn-autorotate').addEventListener('click', (e) => {
+                studioState.autoRotate = !studioState.autoRotate;
+                e.target.textContent = `Auto-draaien: ${studioState.autoRotate ? 'Aan' : 'Uit'}`;
+                e.target.classList.toggle('bg-cobalt', studioState.autoRotate);
+                e.target.classList.toggle('text-white', studioState.autoRotate);
+            });
+            document.getElementById('btn-focus-photo').addEventListener('click', () => {
+                // Draai camera precies naar de horizontale positie (posX) van de geplaatste foto
+                studioState.autoRotate = false;
+                document.getElementById('btn-autorotate').textContent = 'Auto-draaien: Uit';
+                document.getElementById('btn-autorotate').classList.remove('bg-cobalt', 'text-white');
+                targetTheta = ((studioState.posX - 180) * Math.PI) / 180;
+            });
+
+            // Vaasvorm knoppen
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.shape-btn').forEach(b => {
+                        b.classList.remove('border-2', 'border-cobalt', 'text-cobalt', 'font-semibold');
+                        b.classList.add('border', 'border-sand', 'text-charcoal', 'font-medium');
+                    });
+                    btn.classList.remove('border', 'border-sand', 'text-charcoal', 'font-medium');
+                    btn.classList.add('border-2', 'border-cobalt', 'text-cobalt', 'font-semibold');
+
+                    studioState.shape = btn.dataset.shape;
+                    studioState.shapeLabel = btn.textContent;
+                    studioState.price = parseInt(btn.dataset.price, 10);
+                    document.getElementById('studio-price').textContent = `€${studioState.price}`;
+                    buildVaseMesh();
+                });
+            });
+
+            // Afwerking knoppen
+            document.querySelectorAll('.studio-finish-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.studio-finish-btn').forEach(b => {
+                        b.classList.remove('border-2', 'border-cobalt', 'text-cobalt', 'font-semibold');
+                        b.classList.add('border', 'border-sand', 'text-charcoal', 'font-medium');
+                    });
+                    btn.classList.remove('border', 'border-sand', 'text-charcoal', 'font-medium');
+                    btn.classList.add('border-2', 'border-cobalt', 'text-cobalt', 'font-semibold');
+
+                    studioState.finish = btn.dataset.finish;
+                    vaseMaterial.roughness = studioState.finish === 'glans' ? 0.16 : 0.65;
+                    vaseMaterial.metalness = studioState.finish === 'glans' ? 0.08 : 0.03;
+                });
+            });
+
+            // Basispatroon knoppen
+            document.querySelectorAll('.base-pat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.base-pat-btn').forEach(b => {
+                        b.classList.remove('border-2', 'border-cobalt', 'text-cobalt', 'font-semibold');
+                        b.classList.add('border', 'border-sand', 'text-charcoal', 'font-medium');
+                    });
+                    btn.classList.remove('border', 'border-sand', 'text-charcoal', 'font-medium');
+                    btn.classList.add('border-2', 'border-cobalt', 'text-cobalt', 'font-semibold');
+
+                    studioState.basePattern = btn.dataset.base;
+                    document.getElementById('base-pattern-label').textContent = btn.textContent;
+                    redrawStudioTexture();
+                });
+            });
+
+            // Foto upload (klik + drag & drop)
+            const dropzone = document.getElementById('photo-dropzone');
+            const fileInput = document.getElementById('photo-upload-input');
+
+            const handleFile = (file) => {
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        studioState.uploadedImage = img;
+                        studioState.layerType = 'photo';
+                        syncSlidersFromState();
+                        redrawStudioTexture();
+                        showToast('Foto geplaatst! Sleep op het paneel om te verplaatsen.');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            };
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+            dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-cobalt', 'bg-travertine/50'); });
+            dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('border-cobalt', 'bg-travertine/50'); });
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-cobalt', 'bg-travertine/50');
+                handleFile(e.dataTransfer.files[0]);
+            });
+
+            // Keramiek-stempels
+            document.querySelectorAll('.stamp-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    studioState.layerType = 'stamp';
+                    studioState.stampId = btn.dataset.stamp;
+                    syncSlidersFromState();
+                    redrawStudioTexture();
+                    showToast(`${btn.textContent} geplaatst op de 3D-vaas`);
+                });
+            });
+
+            // Laag verwijderen
+            document.getElementById('btn-remove-layer').addEventListener('click', () => {
+                studioState.layerType = 'none';
+                studioState.uploadedImage = null;
+                fileInput.value = '';
+                syncSlidersFromState();
+                redrawStudioTexture();
+            });
+
+            // Kleurfilter foto
+            document.querySelectorAll('.photo-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.photo-filter-btn').forEach(b => {
+                        b.classList.remove('bg-white', 'text-cobalt', 'font-semibold', 'shadow-xs');
+                        b.classList.add('text-muted', 'font-medium');
+                    });
+                    btn.classList.remove('text-muted', 'font-medium');
+                    btn.classList.add('bg-white', 'text-cobalt', 'font-semibold', 'shadow-xs');
+                    studioState.photoFilter = btn.dataset.filter;
+                    redrawStudioTexture();
+                });
+            });
+
+            // Sliders
+            const bindSlider = (id, key) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    studioState[key] = parseInt(e.target.value, 10);
+                    syncSlidersFromState();
+                    redrawStudioTexture();
+                });
+            };
+            bindSlider('slider-pos-x', 'posX');
+            bindSlider('slider-pos-y', 'posY');
+            bindSlider('slider-scale', 'scale');
+            bindSlider('slider-rot', 'rotation');
+            bindSlider('slider-opacity', 'opacity');
+
+            // Voeg 3D-ontwerp toe aan winkelwagen (inclusief 3D-snapshot)
+            document.getElementById('studio-add-cart-btn').addEventListener('click', () => {
+                threeRenderer.render(threeScene, threeCamera);
+                const snapshotUrl = threeRenderer.domElement.toDataURL('image/png');
+                const finishText = studioState.finish === 'glans' ? 'Glanzend Glazuur' : 'Mat Keramiek';
+                const layerText = studioState.layerType === 'photo' ? 'Eigen foto' : (studioState.layerType === 'stamp' ? 'Keramiek-motief' : 'Alleen basispatroon');
+                addToCart({
+                    key: `3d-${Date.now()}`,
+                    name: `3D Maatwerk — ${studioState.shapeLabel}`,
+                    variant: `${finishText} • ${layerText}`,
+                    price: studioState.price,
+                    qty: 1,
+                    snapshotUrl
+                });
+            });
+        }
+
+        // Laad een kant-en-klare collectievaas met 1 klik in de 3D Studio
+        function loadCollectionInto3D(patternName) {
+            const mapPat = { botanisch: 'botanisch', delfts: 'delfts', mozaiek: 'azulejo' };
+            studioState.basePattern = mapPat[patternName] || 'botanisch';
+            document.querySelectorAll('.base-pat-btn').forEach(b => {
+                const isMatch = b.dataset.base === studioState.basePattern;
+                b.classList.toggle('border-2', isMatch);
+                b.classList.toggle('border-cobalt', isMatch);
+                b.classList.toggle('text-cobalt', isMatch);
+                b.classList.toggle('font-semibold', isMatch);
+                b.classList.toggle('border', !isMatch);
+                b.classList.toggle('border-sand', !isMatch);
+                if (isMatch) document.getElementById('base-pattern-label').textContent = b.textContent;
+            });
+            redrawStudioTexture();
+            document.getElementById('studio-3d').scrollIntoView({ behavior: 'smooth' });
+            showToast('Patroon geladen in de 3D Studio!');
+        }
+
+        // --- 6. COLLECTIE RENDEREN & FILTEREN ---
+        function renderCollection(category) {
+            const grid = document.getElementById('collection-grid');
+            const filtered = category === 'Alles' ? products : products.filter(p => p.category === category);
+
+            grid.innerHTML = filtered.map((p, idx) => `
+                <article class="group bg-white rounded-3xl border border-sand overflow-hidden flex flex-col justify-between hover:shadow-md transition-all duration-300 fade-in">
+                    <div class="relative bg-travertine/70 p-8 aspect-[4/4] flex items-center justify-center cursor-pointer overflow-hidden" onclick="openProductModal('${p.id}')">
+                        <div class="w-48 h-56 group-hover:scale-105 transition-transform duration-500">
+                            ${createCeramicSVG({ shape: p.shape, pattern: p.pattern, glossy: p.glossy, idSuffix: `col-${idx}` })}
+                        </div>
+                        <span class="absolute top-4 left-4 text-[11px] uppercase tracking-wider font-semibold bg-white/90 text-charcoal px-3 py-1 rounded-full border border-sand">${p.category}</span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-1 justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-serif text-lg text-charcoal group-hover:text-cobalt transition-colors cursor-pointer" onclick="openProductModal('${p.id}')">${p.name}</h3>
+                                <span class="font-serif font-semibold text-cobalt text-lg">€${p.price}</span>
+                            </div>
+                            <p class="text-xs text-muted mt-1">${p.dims}</p>
+                        </div>
+                        <div class="mt-5 flex items-center gap-2">
+                            <button onclick="quickAddProduct('${p.id}')" class="flex-1 py-2.5 px-3 rounded-full bg-alabaster hover:bg-cobalt hover:text-white text-charcoal border border-sand hover:border-cobalt text-xs font-semibold tracking-wide transition-colors">
+                                + Winkelwagen
+                            </button>
+                            <button onclick="loadCollectionInto3D('${p.pattern}')" class="py-2.5 px-3 rounded-full bg-white hover:bg-cobalt hover:text-white text-cobalt border border-cobalt/40 text-xs font-semibold transition-colors">
+                                Bewerk in 3D
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // --- 7. PRODUCT DETAIL MODAL ---
+        let activeModalProduct = null;
+        function openProductModal(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+            activeModalProduct = p;
+
+            document.getElementById('modal-svg-container').innerHTML = createCeramicSVG({
+                shape: p.shape,
+                pattern: p.pattern,
+                glossy: p.glossy,
+                idSuffix: 'modal'
+            });
+            document.getElementById('modal-category').textContent = p.category;
+            document.getElementById('modal-title').textContent = p.name;
+            document.getElementById('modal-price').textContent = `€${p.price}`;
+            document.getElementById('modal-desc').textContent = p.desc;
+            document.getElementById('modal-dims').textContent = p.dims;
+
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 8. WINKELWAGEN FUNCTIES ---
+        function addToCart(item) {
+            const existing = cart.find(c => c.key === item.key);
+            if (existing) {
+                existing.qty += item.qty;
+            } else {
+                cart.push({ ...item });
+            }
+            updateCartUI();
+            showToast(`${item.name} toegevoegd aan winkelwagen`);
+        }
+
+        function quickAddProduct(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+            addToCart({
+                key: p.id,
+                name: p.name,
+                variant: p.dims,
+                price: p.price,
+                qty: 1,
+                shape: p.shape,
+                pattern: p.pattern,
+                glossy: p.glossy
+            });
+        }
+
+        function changeCartQty(key, delta) {
+            const item = cart.find(c => c.key === key);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(c => c.key !== key);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(key) {
+            cart = cart.filter(c => c.key !== key);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const freeShippingThreshold = 75;
+            const remaining = Math.max(0, freeShippingThreshold - subtotal);
+            const shippingCost = subtotal === 0 || subtotal >= freeShippingThreshold ? 0 : 5.95;
+
+            // Badge
+            document.getElementById('cart-badge').textContent = totalItems;
+
+            // Gratis verzending balk
+            const bar = document.getElementById('shipping-bar');
+            const msg = document.getElementById('shipping-msg');
+            const pct = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+            bar.style.width = `${pct}%`;
+            if (subtotal >= freeShippingThreshold) {
+                msg.innerHTML = `<span class="text-cobalt font-semibold">✓ Je profiteert van gratis verzending!</span>`;
+            } else {
+                msg.textContent = `Nog €${remaining.toFixed(2).replace('.', ',')} voor gratis verzending`;
+            }
+
+            // Cart items body
+            const body = document.getElementById('cart-body');
+            const footer = document.getElementById('cart-footer');
+            footer.classList.remove('hidden');
+
+            if (cart.length === 0) {
+                body.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
+                        <div class="w-16 h-16 rounded-full bg-travertine flex items-center justify-center text-muted">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-serif text-lg text-charcoal">Je winkelwagen is nog leeg</p>
+                            <p class="text-xs text-muted mt-1">Ontdek onze handgemaakte blauwe keramiekcollectie.</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('checkout-btn').disabled = true;
+            } else {
+                body.innerHTML = cart.map((item, idx) => `
+                    <div class="flex gap-4 bg-white p-3.5 rounded-2xl border border-sand">
+                        <div class="w-16 h-20 rounded-xl bg-travertine flex items-center justify-center shrink-0 p-1 overflow-hidden">
+                            ${item.snapshotUrl
+                                ? `<img src="${item.snapshotUrl}" alt="${item.name}" class="w-full h-full object-contain">`
+                                : createCeramicSVG({ shape: item.shape, pattern: item.pattern, glossy: item.glossy, idSuffix: `cart-${idx}` })}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start gap-2">
+                                <h4 class="font-serif text-sm font-medium text-charcoal truncate">${item.name}</h4>
+                                <button onclick="removeFromCart('${item.key}')" class="text-muted hover:text-charcoal text-xs">✕</button>
+                            </div>
+                            <p class="text-xs text-muted mt-0.5">${item.variant}</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="inline-flex items-center border border-sand rounded-full px-2 py-0.5 bg-alabaster text-xs">
+                                    <button onclick="changeCartQty('${item.key}', -1)" class="px-1.5 hover:text-cobalt">−</button>
+                                    <span class="px-2 font-medium">${item.qty}</span>
+                                    <button onclick="changeCartQty('${item.key}', 1)" class="px-1.5 hover:text-cobalt">+</button>
+                                </div>
+                                <span class="text-sm font-semibold text-cobalt">€${(item.price * item.qty).toFixed(2).replace('.', ',')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('checkout-btn').disabled = false;
+            }
+
+            // Totalen
+            document.getElementById('cart-shipping-cost').textContent = shippingCost === 0 ? 'Gratis' : `€${shippingCost.toFixed(2).replace('.', ',')}`;
+            document.getElementById('cart-subtotal').textContent = `€${(subtotal + shippingCost).toFixed(2).replace('.', ',')}`;
+        }
+
+        function openCart() {
+            document.getElementById('cart-overlay').classList.remove('hidden');
+            document.getElementById('cart-drawer').classList.remove('translate-x-full');
+        }
+
+        function closeCart() {
+            document.getElementById('cart-overlay').classList.add('hidden');
+            document.getElementById('cart-drawer').classList.add('translate-x-full');
+            // Reset terug naar normale cart weergave na eventuele checkout
+            setTimeout(() => updateCartUI(), 300);
+        }
+
+        // Mock Checkout Flow binnen de drawer
+        function startCheckoutFlow() {
+            const body = document.getElementById('cart-body');
+            const footer = document.getElementById('cart-footer');
+            footer.classList.add('hidden');
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const shipping = subtotal >= 75 ? 0 : 5.95;
+            const total = (subtotal + shipping).toFixed(2).replace('.', ',');
+
+            body.innerHTML = `
+                <div class="fade-in space-y-5">
+                    <button onclick="updateCartUI()" class="text-xs font-medium text-cobalt hover:underline flex items-center gap-1">
+                        ← Terug naar winkelwagen
+                    </button>
+                    <div>
+                        <h4 class="font-serif text-xl text-charcoal">Gegevens voor verzending</h4>
+                        <p class="text-xs text-muted mt-1">Totaalbedrag: <strong class="text-cobalt">€${total}</strong></p>
+                    </div>
+                    <form id="mock-checkout-form" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-medium text-charcoal mb-1">Volledige naam</label>
+                            <input type="text" required placeholder="Sanne van der Berg" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-cobalt">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-charcoal mb-1">E-mailadres</label>
+                            <input type="email" required placeholder="sanne@voorbeeld.nl" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-cobalt">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-charcoal mb-1">Straat en huisnummer</label>
+                            <input type="text" required placeholder="Oude Delft 42" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-cobalt">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-charcoal mb-1">Postcode</label>
+                                <input type="text" required placeholder="2611 CC" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-cobalt">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-charcoal mb-1">Plaats</label>
+                                <input type="text" required placeholder="Delft" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-cobalt">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full mt-2 py-3.5 rounded-full bg-cobalt hover:bg-delft text-white font-medium text-sm transition-colors">
+                            Bestelling bevestigen (€${total})
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            document.getElementById('mock-checkout-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const orderNum = 'AZ-' + Math.floor(10000 + Math.random() * 90000);
+                cart = [];
+                document.getElementById('cart-badge').textContent = '0';
+                body.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-10 space-y-4 fade-in">
+                        <div class="w-16 h-16 rounded-full bg-cobalt/10 text-cobalt flex items-center justify-center">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-serif text-2xl text-charcoal">Bedankt voor je bestelling!</h4>
+                        <p class="text-sm text-muted max-w-xs">
+                            Bestelnummer <strong>${orderNum}</strong> is ontvangen. Wij pakken je keramiek met veel zorg in.
+                        </p>
+                        <button onclick="closeCart()" class="mt-4 px-6 py-3 rounded-full bg-cobalt text-white text-sm font-medium hover:bg-delft transition-colors">
+                            Verder winkelen
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        // --- 9. TOAST NOTIFICATIE ---
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // --- 10. EVENT LISTENERS ---
+        function initEventListeners() {
+            // Mobiel menu
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            // Collectie filters
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('bg-cobalt', 'text-white');
+                        b.classList.add('bg-white', 'border', 'border-sand', 'text-charcoal');
+                    });
+                    btn.classList.remove('bg-white', 'border', 'border-sand', 'text-charcoal');
+                    btn.classList.add('bg-cobalt', 'text-white');
+                    renderCollection(btn.dataset.filter);
+                });
+            });
+
+            // Product Modal
+            document.getElementById('close-modal-btn').addEventListener('click', closeProductModal);
+            document.getElementById('product-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'product-modal') closeProductModal();
+            });
+            document.getElementById('modal-add-btn').addEventListener('click', () => {
+                if (activeModalProduct) {
+                    quickAddProduct(activeModalProduct.id);
+                    closeProductModal();
+                }
+            });
+
+            // Winkelwagen Drawer
+            document.getElementById('open-cart-btn').addEventListener('click', openCart);
+            document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+            document.getElementById('cart-overlay').addEventListener('click', closeCart);
+            document.getElementById('checkout-btn').addEventListener('click', startCheckoutFlow);
+
+            // FAQ Accordion
+            document.querySelectorAll('.faq-trigger').forEach(trigger => {
+                trigger.addEventListener('click', () => {
+                    const content = trigger.nextElementSibling;
+                    const icon = trigger.querySelector('.faq-icon');
+                    const isOpen = !content.classList.contains('hidden');
+
+                    // Sluit alle andere items
+                    document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
+                    document.querySelectorAll('.faq-icon').forEach(i => i.classList.remove('rotate-180'));
+
+                    if (!isOpen) {
+                        content.classList.remove('hidden');
+                        icon.classList.add('rotate-180');
+                    }
+                });
+            });
+
+            // Nieuwsbrief formulier
+            document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const emailInput = document.getElementById('newsletter-email');
+                const feedback = document.getElementById('newsletter-feedback');
+                feedback.textContent = `Bedankt! Je 10% welkomstcode (AZUUR10) is onderweg naar ${emailInput.value}.`;
+                feedback.classList.remove('hidden');
+                emailInput.value = '';
+            });
+        }
+    </script>
+</body>
+</html>
